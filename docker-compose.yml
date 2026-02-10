@@ -1,0 +1,65 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Docker Compose for local development
+# Provides SQL Server, Redis, and the API service
+# Usage: docker-compose up -d
+# ──────────────────────────────────────────────────────────────────────────────
+
+version: '3.8'
+
+services:
+  workspacehub-api:
+    build:
+      context: .
+      dockerfile: src/WorkspaceHub.Api/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=WorkspaceHub;User Id=sa;Password=Your_password123;TrustServerCertificate=True;
+      - ConnectionStrings__Redis=redis:6379
+      - Jwt__Key=development-key-min-32-characters-long-for-testing!!
+      - Jwt__Issuer=https://workspacehub-dev.auth0.com
+      - Jwt__Audience=https://api.workspacehub-dev.com
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - workspacehub-network
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Your_password123
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Your_password123" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - workspacehub-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - workspacehub-network
+
+volumes:
+  sqlserver-data:
+  redis-data:
+
+networks:
+  workspacehub-network:
+    driver: bridge

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: workspacehub-api
+  namespace: workspacehub
+  labels:
+    app: workspacehub-api
+spec:
+  type: ClusterIP
+  selector:
+    app: workspacehub-api
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+      name: http

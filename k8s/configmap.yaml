@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workspacehub-config
+  namespace: workspacehub
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ConnectionStrings__Redis: "redis-service.workspacehub.svc.cluster.local:6379"
+  Jwt__Issuer: "https://workspacehub.auth0.com"
+  Jwt__Audience: "https://api.workspacehub.com"
+---
+# Secrets should be managed via Azure Key Vault in production.
+# This is a placeholder for local/dev Kubernetes testing only.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: workspacehub-secrets
+  namespace: workspacehub
+type: Opaque
+stringData:
+  ConnectionStrings__DefaultConnection: "Server=sqlserver-service.workspacehub.svc.cluster.local,1433;Database=WorkspaceHub;User Id=sa;Password=REPLACE_ME;TrustServerCertificate=True;"
+  Jwt__Key: "REPLACE_WITH_SECURE_KEY_FROM_KEYVAULT_MIN_32_CHARS"
